@@ -1,0 +1,56 @@
+{% extends 'base.twig' %}
+
+{% block content %}
+<div class="site-shell">
+
+  <article class="single-post single-playlist">
+
+    <nav class="post-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ function('get_post_type_archive_link', 'playlist') }}">Playlists</a></li>
+        <li aria-current="page">{{ post.title }}</li>
+      </ol>
+    </nav>
+
+    <h1 class="post-title">{{ post.title }}</h1>
+
+    <div class="post-header-meta">
+      <span class="post-type-badge badge-article">PLAYLIST</span>
+      {% if playlist.yt_video_count %}
+        <span>{{ playlist.yt_video_count }} video{{ playlist.yt_video_count == 1 ? '' : 's' }}</span>
+      {% endif %}
+      {% for game in post.terms('games') %}
+        <a class="post-game-chip" href="{{ game.link }}">{{ game.title }}</a>
+      {% endfor %}
+      {% if playlist.yt_playlist_id %}
+        <a class="single-playlist__yt-link"
+           href="{{ function('esc_url', 'https://www.youtube.com/playlist?list=' ~ (playlist.yt_playlist_id|url_encode)) }}"
+           target="_blank"
+           rel="noopener noreferrer">Watch on YouTube ↗</a>
+      {% endif %}
+    </div>
+
+    <hr class="post-divider">
+
+    {% if post.content %}
+      <div class="post-content">{{ post.content }}</div>
+    {% endif %}
+
+    {% if playlist.videos %}
+      <div class="video-strip video-strip--grid">
+        {% for video in playlist.videos %}
+          {% include 'partials/video-card.twig' %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No videos yet.</div>
+    {% endif %}
+
+  </article>
+
+  <aside class="single-sidebar">
+    {% include 'partials/sidebar-games.twig' %}
+  </aside>
+
+</div>
+{% endblock %}
